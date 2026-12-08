@@ -20,6 +20,7 @@ mkdir -p $S/etc/systemd/journald.conf.d
 printf '[Journal]\nForwardToKMsg=yes\nMaxLevelKMsg=info\n' > $S/etc/systemd/journald.conf.d/ramboot.conf
 tar --numeric-owner -C $S -xzf /mnt/out/container-add.tar.gz
 install -m755 /mnt/out/start-container.sh $S/usr/local/sbin/start-container
+install -m755 /mnt/out/persist/mount-radio.sh $S/usr/local/sbin/mount-radio
 tar --numeric-owner -C $S -xzf /mnt/out/hybris-add.tar.gz
 install -m755 $O/tls-padding.so $S/opt/ramadb/
 mkdir -p $S/usr/local/share/sfos-ram
@@ -43,6 +44,19 @@ mkdir -p $S/tmp/z25; cp /mnt/out/z25/*.rpm $S/tmp/z25/
 chroot $S /bin/sh -c 'rpm -U --nodeps /tmp/z25/*.rpm'; rm -rf $S/tmp/z25
 install -m644 /mnt/out/90-pixel7-scale.txt $S/etc/dconf/db/vendor-variant.d/
 chroot $S /usr/bin/dconf update
+# Mobile radio (needs out/radio-rpms and build-radio.sh). Network registration does not work yet.
+mkdir -p $S/tmp/radio; cp /mnt/out/radio-rpms/*.rpm $S/tmp/radio/
+chroot $S /bin/sh -c 'rpm -U --nodeps /tmp/radio/*.rpm && groupadd -g 1001 radio && useradd -u 1001 -g radio -M -s /sbin/nologin radio'; rm -rf $S/tmp/radio
+install -m755 /mnt/out/radio-built/libgbinder-radio.so.1.6.1 $S/usr/lib64/
+install -m755 /mnt/out/radio-built/binderplugin.so $S/usr/lib64/ofono/plugins/
+install -m644 /mnt/out/persist/binder.conf $S/etc/ofono/binder.conf
+install -m644 /mnt/out/persist/gbinder.conf $S/etc/gbinder.conf
+mkdir -p $S/tmp/cell; cp /mnt/out/cellular-rpms/*.rpm $S/tmp/cell/
+chroot $S /bin/sh -c 'rpm -U --nodeps /tmp/cell/*.rpm'; rm -rf $S/tmp/cell
+install -m755 /mnt/out/persist/radio-watch.sh $S/usr/local/sbin/radio-watch
+install -m644 /mnt/out/persist/radio-watch.service $S/etc/systemd/system/
+mkdir -p $S/etc/systemd/system/multi-user.target.wants
+ln -sf ../radio-watch.service $S/etc/systemd/system/multi-user.target.wants/
 # First boot is shell only: keep Sailfish away from USB, power control and the UI.
 for u in usb-moded start-user-session autologin@100000; do ln -sfn /dev/null $S/etc/systemd/system/$u.service; done
 ln -sfn /usr/lib/systemd/system/multi-user.target $S/etc/systemd/system/default.target

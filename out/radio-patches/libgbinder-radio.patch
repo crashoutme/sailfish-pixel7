@@ -1,0 +1,14 @@
+diff --git a/src/radio_instance.c b/src/radio_instance.c
+index 8ecaee6..d52cd08 100644
+--- a/src/radio_instance.c
++++ b/src/radio_instance.c
+@@ -502,7 +502,8 @@ radio_instance_indication(
+         GASSERT(flags & GBINDER_TX_FLAG_ONEWAY);
+         gbinder_remote_request_init_reader(req, &reader);
+         if (gbinder_reader_read_uint32(&reader, &type) &&
+-            (type == RADIO_IND_UNSOLICITED || type == RADIO_IND_ACK_EXP)) {
++            (type == RADIO_IND_UNSOLICITED || type == RADIO_IND_ACK_EXP ||
++            type == 4 /* Pixel 7 RIL: legacy ack-exp value */)) {
+             const GQuark quark = radio_instance_ind_quark(self, code);
+             const guint* signals = radio_instance_signals +
+                 SIGNAL_OBSERVE_INDICATION_0;

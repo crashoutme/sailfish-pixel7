@@ -17,14 +17,15 @@ you can run as-is.
 | Wi-Fi, web browser | Works, with a workaround below |
 | Apps (including sandboxed ones) | Load; not each one tested |
 | Speaker sound, volume buttons, tones | Works |
-| Microphone, calls, headphones, Bluetooth audio | Untested |
-| Mobile network | Untested |
+| Microphone, headphones, Bluetooth audio | Untested |
+| Mobile network (calls, texts, data) | **Does not work**; see below |
 | Camera | Untested, unlikely to work |
 
 ## How it fits together
 
 - A self-built GKI 6.1 kernel with SysV IPC (KMI preserved), with the initramfs built in,
-  flashed to `boot_a`. Other partitions are left alone apart from `userdata`.
+  flashed to `boot_a`. Apart from `userdata`, only the three radio partitions below are
+  written to.
 - Sailfish lives on `userdata` as a loop-mounted `rootfs.img`.
 - The Pixel's own Android vendor stack runs in an LXC container; libhybris and
   qt5-qpa-hwcomposer-plugin connect Lipstick to it.
@@ -56,6 +57,29 @@ you can run as-is.
 - **Boot loops.** Marker files on `userdata` skip the UI or Wi-Fi after a failed start.
   Wait about 3 minutes after boot before restarting, or Wi-Fi is skipped once.
   Previous-boot panics are in `/sys/fs/pstore/console-ramoops-0`.
+
+## Mobile network (unfinished)
+
+**Back up `efs`, `efs_backup`, `modem_userdata` and `persist` before trying this, and keep
+the copies private.** The modem writes to the first three. In testing it rewrote
+`efs/nv_protected.bin` and then reported an all-zero IMEI; restoring that file and its
+checksum from the phone's own backup brought the IMEI back.
+
+What works: the modem boots, ofono talks to the AIDL radio HAL, the SIM is detected and
+the cellular settings pages appear. What does not: the one carrier tried (AT&T, a SIM
+that works in another phone) refuses registration on LTE with reject cause 15. The reason
+is unknown. IMS/VoLTE is not set up, and no other carrier has been tried.
+
+- `out/persist/mount-radio.sh`: mounts the radio partitions before Android starts, and
+  `persist` read-only.
+- `out/persist/binder.conf`, `gbinder.conf`: AIDL setup. It also needs a `radio` user
+  (uid 1001).
+- `out/radio-patches/`, built by `out/build-radio.sh`: accept the vendor RIL's indication
+  type 4; stop replacing the pending IMEI request; no SIM logical channels (ofono
+  crashed); ask the modem to be data centric (did not fix registration).
+- `out/persist/radio-watch.sh`: restarts ofono if no modem appears after boot.
+- Also needed from Jolla's repositories: `ofono-binder-plugin` and its libraries,
+  `jolla-settings-networking-cellular` and `patterns-sailfish-cellular-apps`.
 
 ## Layout
 

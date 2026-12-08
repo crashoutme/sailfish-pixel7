@@ -1,0 +1,56 @@
+diff --git a/src/binder_plugin.c b/src/binder_plugin.c
+index e823bda..1a32594 100644
+--- a/src/binder_plugin.c
++++ b/src/binder_plugin.c
+@@ -1025,7 +1025,8 @@ binder_plugin_slot_sim_state_changed(
+             break;
+         }
+ 
+-        if (!slot->received_sim_status && slot->imei_req) {
++        if (0 /* Pixel 7: replacing the pending request loses the reply */ &&
++            !slot->received_sim_status && slot->imei_req) {
+             /*
+              * We have received the SIM status but haven't yet got IMEI
+              * from the modem. Some modems behave this way if they don't
+@@ -1111,6 +1112,21 @@ binder_plugin_slot_connected(
+      */
+     binder_plugin_slot_get_device_identity(slot, TRUE, -1);
+ 
++    /*
++     * Pixel 7: without IMS a voice centric UE gets emergency service only
++     * on LTE-only networks. setUsageSetting(serial, DATA_CENTRIC)
++     */
++    if (slot->interface_type == RADIO_INTERFACE_TYPE_AIDL) {
++        GBinderWriter writer;
++        RadioRequest* req = radio_request_new(slot->client[
++            binder_plugin_interface_index(slot, RADIO_NETWORK_INTERFACE)],
++            RADIO_NETWORK_REQ_SET_USAGE_SETTING, &writer, NULL, NULL, NULL);
++
++        gbinder_writer_append_int32(&writer, 2);
++        radio_request_submit(req);
++        radio_request_unref(req);
++    }
++
+     GASSERT(!slot->radio);
+     slot->radio = binder_radio_new(slot->client[modem_interface], slot->name);
+ 
+diff --git a/src/binder_sim.c b/src/binder_sim.c
+index 3a2fc15..5f6c974 100644
+--- a/src/binder_sim.c
++++ b/src/binder_sim.c
+@@ -2745,6 +2745,7 @@ static const struct ofono_sim_driver binder_sim_driver = {
+     .change_passwd          = binder_sim_change_passwd,
+     .query_pin_retries      = binder_sim_query_pin_retries,
+     .query_facility_lock    = binder_sim_query_facility_lock,
++#if 0 /* Pixel 7: a refused logical channel crashes ofonod */
+     .list_apps              = binder_sim_list_apps,
+     .open_channel2          = binder_sim_open_channel,
+     .close_channel          = binder_sim_close_channel,
+@@ -2752,6 +2753,7 @@ static const struct ofono_sim_driver binder_sim_driver = {
+     .session_read_record    = binder_sim_session_read_record,
+     .session_read_info      = binder_sim_session_read_info,
+     .logical_access         = binder_sim_logical_access
++#endif
+ };
+ 
+ void
