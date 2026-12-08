@@ -19,7 +19,7 @@ you can run as-is.
 | Speaker sound, volume buttons, tones | Works |
 | Microphone, headphones, Bluetooth audio | Untested |
 | Mobile network (calls, texts, data) | **Does not work**; see below |
-| Camera | Untested, unlikely to work |
+| Camera: preview, photos, front camera, video with sound | Works |
 
 ## How it fits together
 
@@ -57,6 +57,14 @@ you can run as-is.
 - **Boot loops.** Marker files on `userdata` skip the UI or Wi-Fi after a failed start.
   Wait about 3 minutes after boot before restarting, or Wi-Fi is skipped once.
   Previous-boot panics are in `/sys/fs/pstore/console-ramoops-0`.
+
+## Camera
+
+- Google's camera provider and Halium's minimediaservice need the stock `libcamera_metadata.so` (copied from your own phone at start), or no cameras are listed.
+- The camera HAL needs the stock `ro.product.product.*` properties, or taking a photo hangs.
+- Video recording needs a `/dev/ashmem<boot_id>` node and Android's software codec list on the host side.
+- `QT_GSTREAMER_CAMERABIN_FLAGS=6` keeps preview frames as GPU buffers.
+- The Exynos H.264 encoder puts SPS/PPS in the same buffer as key frames, which gst-droid does not unpack. `out/gstfix/` has the patch (against gst-droid tag 0.20251025.0, LGPL-2.1+) and the script that rebuilds `libgstdroid` in a Sailfish build chroot with the matching `-devel` packages.
 
 ## Mobile network (unfinished)
 

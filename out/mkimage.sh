@@ -21,6 +21,12 @@ printf '[Journal]\nForwardToKMsg=yes\nMaxLevelKMsg=info\n' > $S/etc/systemd/jour
 tar --numeric-owner -C $S -xzf /mnt/out/container-add.tar.gz
 install -m755 /mnt/out/start-container.sh $S/usr/local/sbin/start-container
 install -m755 /mnt/out/persist/mount-radio.sh $S/usr/local/sbin/mount-radio
+install -D -m644 /mnt/out/persist/99-pixel7-camera.rules $S/etc/udev/rules.d/99-pixel7-camera.rules
+install -D -m644 /mnt/out/persist/71-pixel7-camera.conf $S/var/lib/environment/nemo/71-pixel7-camera.conf
+mkdir -p $S/tmp/camera; cp /mnt/out/camera-rpms/*.rpm $S/tmp/camera/
+chroot $S /bin/sh -c 'rpm -U --nodeps /tmp/camera/*.rpm'; rm -rf $S/tmp/camera
+# Video recording needs the rebuilt library (see out/gstfix/).
+install -m755 /mnt/out/gstfix/libgstdroid-1.0.so $S/usr/lib64/libgstdroid-1.0.so.1.0.0
 tar --numeric-owner -C $S -xzf /mnt/out/hybris-add.tar.gz
 install -m755 $O/tls-padding.so $S/opt/ramadb/
 mkdir -p $S/usr/local/share/sfos-ram

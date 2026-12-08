@@ -3,3 +3,5 @@ lxc.mount.entry = /android/vendor vendor none rbind,create=dir 0 0
 lxc.mount.entry = /android/system_dlkm system_dlkm none bind,create=dir,optional 0 0
 lxc.mount.entry = /userdata/overrides/init.gs201.rc vendor/etc/init/hw/init.gs201.rc none bind,ro 0 0
 lxc.mount.entry = /userdata/overrides/fingerprint-goodix.rc vendor/etc/init/fingerprint-goodix.rc none bind,ro 0 0
+lxc.mount.entry = /userdata/overrides/camera-provider.rc vendor/etc/init/android.hardware.camera.provider@2.7-service-google-apex.rc none bind,ro 0 0
+lxc.mount.entry = /userdata/overrides/servicemanager.rc system/etc/init/servicemanager.rc none bind,ro 0 0

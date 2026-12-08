@@ -1,0 +1,67 @@
+diff --git a/gst-libs/gst/droid/gstdroidcodec.c b/gst-libs/gst/droid/gstdroidcodec.c
+index 09e41a9..79d74de 100644
+--- a/gst-libs/gst/droid/gstdroidcodec.c
++++ b/gst-libs/gst/droid/gstdroidcodec.c
+@@ -1089,29 +1089,44 @@ process_aacdec_data (GstDroidCodec * codec, GstBuffer * buffer,
+ static gboolean
+ process_h264enc_data (DroidMediaData * in, DroidMediaData * out)
+ {
+-  guint32 size;
+-  guint8 *data;
++  const guint8 *d = in->data;
++  gsize size = in->size, start = 0, i = 0;
++  GByteArray *res = g_byte_array_sized_new (size + 16);
++
++  /* One buffer may hold several Annex-B NAL units (some encoders put SPS and
++   * PPS in front of key frames). Give each of them its own AVC length prefix.
++   * Data without any start code is taken as a single NAL unit. */
++  while (i <= size) {
++    gboolean at_code = i + 3 <= size && d[i] == 0 && d[i + 1] == 0
++        && d[i + 2] == 1;
++
++    if (at_code || i == size) {
++      gsize end = i;
++
++      /* zero bytes before a start code belong to the start code */
++      while (end > start && d[end - 1] == 0 && at_code)
++        end--;
++
++      if (end > start) {
++        guint32 len = GUINT32_TO_BE (end - start);
++        g_byte_array_append (res, (const guint8 *) &len, sizeof (len));
++        g_byte_array_append (res, d + start, end - start);
++      }
+ 
+-  if (in->size >= 4 && memcmp (in->data, "\x00\x00\x00\x01", 4) == 0) {
+-    /* We will replace the first 4 bytes with the NAL size */
+-    out->size = in->size;
+-    data = in->data + 4;
+-  } else {
+-    /* We don't have the NAL prefix so we add 4 bytes for the NAL size */
+-    out->size = in->size + 4;
+-    data = in->data;
+-  }
++      if (!at_code)
++        break;
+ 
+-  size = GUINT32_TO_BE (out->size - 4);
+-  out->data = g_malloc (out->size);
+-  if (!out->data) {
+-    return FALSE;
++      i += 3;
++      start = i;
++    } else {
++      i++;
++    }
+   }
+ 
+-  memcpy (out->data, &size, sizeof (size));
+-  memcpy (out->data + 4, data, out->size - 4);
++  out->size = res->len;
++  out->data = g_byte_array_free (res, FALSE);
+ 
+-  return TRUE;
++  return out->data != NULL;
+ }
+ 
+ static void
