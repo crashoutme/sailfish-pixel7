@@ -1,0 +1,1 @@
+jolla-email jolla-calendar jolla-contacts sailfish-office sailfish-weather sailfish-weather-backend-openmeteo voicecall-ui-jolla jolla-messages store-client

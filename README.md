@@ -50,6 +50,9 @@ you can run as-is.
   plus a D-Bus permission (`out/persist/resource-manager.conf`).
 - **Greyed-out tones.** The stock profile defaults name missing files;
   `out/persist/20.pixel7-sounds.ini` points them at the Jolla tones.
+- **Setup wizard blocking boot.** Several apps pull it in; `out/persist/setup-user.sh`
+  marks it done. Extra apps are listed in `out/more-apps-list.txt`. Do not run an OS
+  update: it could overwrite the changes above.
 - **Boot loops.** Marker files on `userdata` skip the UI or Wi-Fi after a failed start.
   Wait about 3 minutes after boot before restarting, or Wi-Fi is skipped once.
   Previous-boot panics are in `/sys/fs/pstore/console-ramoops-0`.

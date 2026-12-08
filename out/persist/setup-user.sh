@@ -87,3 +87,9 @@ UNIT
 mkdir -p /etc/systemd/system/multi-user.target.wants
 ln -sfn ../sailfish-init-done.service /etc/systemd/system/multi-user.target.wants/sailfish-init-done.service
 chmod 644 /etc/systemd/system/sailfish-init-done.service
+
+# The first-run wizard (a dependency of several apps) blocks the home screen here; mark it done.
+h=$(getent passwd defaultuser | cut -d: -f6)
+mkdir -p $h/.config
+touch $h/.config/jolla-startupwizard-done $h/.config/jolla-startupwizard-usersession-done
+chown defaultuser: $h/.config $h/.config/jolla-startupwizard-done $h/.config/jolla-startupwizard-usersession-done
