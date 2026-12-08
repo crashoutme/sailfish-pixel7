@@ -7,6 +7,8 @@ and booting on its own. Not affiliated with or supported by Jolla or Google.
 was developed on one spare device. These are working notes and scripts, not an installer
 you can run as-is.
 
+Trying it with an AI coding agent? Point it at [AGENTS.md](AGENTS.md).
+
 ## Status
 
 | Feature | State |
