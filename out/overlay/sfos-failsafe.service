@@ -1,0 +1,8 @@
+[Unit]
+DefaultDependencies=no
+
+[Service]
+ExecStart=/usr/local/sbin/sfos-failsafe
+
+[Install]
+WantedBy=sysinit.target

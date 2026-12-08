@@ -1,0 +1,9 @@
+*.img
+*.img.gz
+*.ko
+*.so
+*.rpm
+*.log
+*.tar.gz
+adb_keys
+backup/

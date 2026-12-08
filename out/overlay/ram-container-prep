@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+findmnt -n -o FSTYPE /userdata | grep -qx tmpfs
+base=/userdata/overrides
+root=/var/lib/lxc/android/rootfs
+mkdir -p "$base/android/upper" "$base/android/work"
+if [ "$(findmnt -n -o FSTYPE --mountpoint "$root" || true)" != overlay ]; then
+    mount -t overlay overlay -o "lowerdir=/android,upperdir=$base/android/upper,workdir=$base/android/work" "$root"
+fi
+test -e "$root/system/bin/init"
+mkdir -p /dev/__properties__ /dev/socket /var/luna/preferences
+for dir in system vendor product system_ext; do
+    if [ ! -e "/$dir" ] && [ -d "/android/$dir" ]; then
+        ln -s "/android/$dir" "/$dir"
+    fi
+done

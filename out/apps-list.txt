@@ -1,0 +1,2 @@
+sailfish-browser jolla-camera jolla-gallery jolla-clock jolla-calculator jolla-notes jolla-mediaplayer
+sailfish-filemanager jolla-keyboard-layout-western jolla-settings-networking jolla-settings-system

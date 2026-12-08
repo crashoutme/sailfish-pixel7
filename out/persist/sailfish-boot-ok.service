@@ -1,0 +1,12 @@
+[Unit]
+Description=Mark this boot successful for the bootloader
+After=multi-user.target sailfish-ui.service
+Requires=sailfish-ui.service
+
+[Service]
+Type=oneshot
+# Only once the home screen has stayed up for a while.
+ExecStart=/bin/sh -c 'sleep 60; pidof lipstick >/dev/null && exec /usr/local/sbin/mark-boot-ok'
+
+[Install]
+WantedBy=multi-user.target

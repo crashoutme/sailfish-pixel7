@@ -1,0 +1,29 @@
+#!/bin/sh
+# USB shell for the RAM-booted Sailfish system.
+set -eu
+config=/sys/kernel/config
+gadget=$config/usb_gadget/sfos
+endpoint=/dev/usb-ffs/adb
+mountpoint -q "$config" || mount -t configfs none "$config"
+mkdir -p "$endpoint"
+mkdir -p "$gadget/strings/0x409" "$gadget/configs/c.1" "$gadget/functions/ffs.sfos"
+echo 0x18d1 >"$gadget/idVendor"
+echo 0xd002 >"$gadget/idProduct"
+echo SailfishOS >"$gadget/strings/0x409/manufacturer"
+echo 'Sailfish RAM boot' >"$gadget/strings/0x409/product"
+echo SFOS-PANTHER >"$gadget/strings/0x409/serialnumber"
+ln -snf "$gadget/functions/ffs.sfos" "$gadget/configs/c.1/"
+mountpoint -q "$endpoint" || mount -t functionfs sfos "$endpoint"
+export HOME=/root LD_LIBRARY_PATH=/opt/ramadb ADB_EXTERNAL_STORAGE=/userdata ADB_TRACE=adb
+echo "sfos-adbd: starting; udc: $(ls /sys/class/udc | tr '\n' ' ')" >/dev/kmsg
+/opt/ramadb/adbd 2>&1 | while read -r line; do echo "sfos-adbd: $line" >/dev/kmsg; done &
+daemon=$!
+attempt=0
+while [ ! -e "$endpoint/ep1" ]; do
+    kill -0 "$daemon"; [ "$attempt" -lt 30 ]; sleep 1; attempt=$((attempt + 1))
+done
+for udc in /sys/class/udc/*; do
+    case "$udc" in *dummy*) continue ;; esac
+    echo "${udc##*/}" >"$gadget/UDC" && break
+done
+wait "$daemon"

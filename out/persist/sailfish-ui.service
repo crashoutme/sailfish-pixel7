@@ -1,0 +1,11 @@
+[Unit]
+Description=Android container and Sailfish home screen
+After=multi-user.target dbus.service
+
+[Service]
+ExecStart=/bin/sh -c '/usr/local/sbin/start-container && exec /usr/local/sbin/run-lipstick'
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

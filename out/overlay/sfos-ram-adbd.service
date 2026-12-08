@@ -1,0 +1,11 @@
+[Unit]
+Description=USB shell for RAM boot
+DefaultDependencies=no
+
+[Service]
+ExecStart=/usr/local/sbin/sfos-ram-adbd
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=sysinit.target

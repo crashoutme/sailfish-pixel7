@@ -1,0 +1,13 @@
+#!/bin/sh
+# If the USB shell is not up in time, log why and crash on purpose so the
+# kernel log survives in ramoops for stock Android to read.
+sleep 150
+[ -n "$(cat /sys/kernel/config/usb_gadget/sfos/UDC 2>/dev/null)" ] && exit 0
+{
+    echo "sfos-failsafe: no USB shell"
+    systemctl --failed --no-pager --plain
+    systemctl list-jobs --no-pager --plain
+    journalctl -b -u sfos-ram-adbd --no-pager -n 30
+    ls /sys/class/udc
+} 2>&1 | while read -r line; do echo "sfos-failsafe: $line" >/dev/kmsg; done
+echo c >/proc/sysrq-trigger

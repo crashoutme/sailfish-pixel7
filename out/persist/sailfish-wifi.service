@@ -1,0 +1,12 @@
+[Unit]
+Description=Wi-Fi driver and network services
+# After the boot is marked successful, so a driver crash cannot use up boot attempts.
+After=multi-user.target sailfish-boot-ok.service
+Wants=sailfish-boot-ok.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/start-wifi
+
+[Install]
+WantedBy=multi-user.target

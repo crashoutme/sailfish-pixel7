@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+android() {
+    program=$1
+    shift
+    lxc-attach -n android -- "/system/bin/$program" "$@"
+}
+for attempt in $(seq 1 20); do
+    if [ -S /dev/socket/property_service ] && [ "$(android getprop init.svc.servicemanager || true)" = running ]; then
+        break
+    fi
+    sleep 1
+done
+test -S /dev/socket/property_service
+# Only request hardware services required for the display test.
+android setprop ctl.stop surfaceflinger || true
+android setprop ctl.stop bootanim || true
+android setprop ctl.start vendor.graphics.allocator-default
+android setprop ctl.start vendor.hwcomposer-3
+for attempt in $(seq 1 25); do
+    composer=$(android getprop init.svc.vendor.hwcomposer-3)
+    allocator=$(android getprop init.svc.vendor.graphics.allocator-default)
+    echo "Pixel graphics HALs: composer=$composer allocator=$allocator"
+    [ "$composer" != running ] || [ "$allocator" != running ] || exit 0
+    sleep 1
+done
+echo "Pixel graphics HALs did not both report running."
