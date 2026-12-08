@@ -43,3 +43,5 @@ sed "s/^load-module module-udev-detect.*/load-module module-droid-card config=\/
 # Sailfish's volume control and system sounds talk to PulseAudio over D-Bus.
 sed -i 's/^load-module module-stream-restore$/load-module module-stream-restore-nemo/' $f
 sed -i '/^load-module module-default-device-restore/i load-module module-dbus-protocol\nload-module module-meego-mainvolume' $f
+# Move sound to Bluetooth headphones when they connect (see bt-audio-switch.sh).
+sed -i 's/^load-module module-bluetooth-discover$/&\nload-module module-switch-on-connect/' $f

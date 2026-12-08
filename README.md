@@ -17,7 +17,8 @@ you can run as-is.
 | Wi-Fi, web browser | Works, with a workaround below |
 | Apps (including sandboxed ones) | Load; not each one tested |
 | Speaker sound, volume buttons, tones | Works |
-| Microphone, headphones, Bluetooth audio | Untested |
+| Bluetooth: pairing, headphone audio, switching off and on | Works (tested with one headset; calls and file transfer untested) |
+| Wired headphones | Untested |
 | Mobile network (calls, texts, data) | **Does not work**; see below |
 | Camera: preview, photos, front camera, video with sound | Works |
 
@@ -57,6 +58,18 @@ you can run as-is.
 - **Boot loops.** Marker files on `userdata` skip the UI or Wi-Fi after a failed start.
   Wait about 3 minutes after boot before restarting, or Wi-Fi is skipped once.
   Previous-boot panics are in `/sys/fs/pstore/console-ramoops-0`.
+
+## Bluetooth
+
+Android's Bluetooth service (AIDL) drives the chip, and `bluebinder` (from Jolla's repository) connects it to BlueZ. Also needed:
+
+- Kernel modules `bluetooth`, `rfcomm`, `hidp` and `hci_vhci` (`kbuild/bt.sh`).
+- Google's `nitrous` power driver has to load before the Wi-Fi driver: both want netlink protocol 31.
+- The service runs as uid 1002 and needs the power rfkill and `/proc/bluetooth/sleep` files (`out/load-bt.py`).
+- Its "accelerated" start crashes it here, so it is switched off by property.
+- Switching Bluetooth off must not cut chip power, or the service cannot restart it. `kbuild/rfkill-pixel7.py` patches `rfkill` for that. The chip stays powered while "off".
+- Headphones appear with their audio profile off; `out/persist/bt-audio-switch.sh` selects A2DP.
+- Packages `bluebinder` and `jolla-settings-bluetooth` come from Jolla and are not included here.
 
 ## Camera
 

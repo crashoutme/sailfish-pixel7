@@ -36,6 +36,18 @@ install -m755 $S/usr/bin/lipstick $S/usr/local/share/sfos-ram/lipstick
 chroot $S /sbin/ldconfig
 # Wi-Fi files (loaded by hand for now, not at boot).
 install -m644 /mnt/out/rfkill.ko /mnt/out/load-wifi.py $S/usr/local/share/sfos-ram/
+# Bluetooth (needs out/bt-rpms and the modules from kbuild/bt.sh copied to out/bt/).
+install -D -m755 /mnt/out/load-bt.py $S/usr/local/sbin/load-bt
+mkdir -p $S/usr/local/share/sfos-ram/bt; install -m644 /mnt/out/bt/*.ko $S/usr/local/share/sfos-ram/bt/
+mkdir -p $S/tmp/bt; cp /mnt/out/bt-rpms/*.rpm $S/tmp/bt/
+chroot $S /bin/sh -c 'rpm -U --nodeps /tmp/bt/*.rpm'; rm -rf $S/tmp/bt
+install -D -m644 /mnt/out/persist/bluebinder-pixel7.conf $S/etc/systemd/system/bluebinder.service.d/pixel7.conf
+mkdir -p $S/etc/systemd/system/sailfish-wifi.service.wants
+ln -sf /usr/lib/systemd/system/bluebinder.service $S/etc/systemd/system/sailfish-wifi.service.wants/
+install -m755 /mnt/out/persist/bt-audio-switch.sh $S/usr/local/bin/bt-audio-switch
+install -D -m644 /mnt/out/persist/bt-audio-switch.service $S/etc/systemd/user/bt-audio-switch.service
+mkdir -p $S/etc/systemd/user/pulseaudio.service.wants
+ln -sf ../bt-audio-switch.service $S/etc/systemd/user/pulseaudio.service.wants/
 install -m644 /mnt/out/mali_kbase.ko $S/usr/local/share/sfos-ram/
 install -m755 /mnt/out/load-mali.py $S/usr/local/share/sfos-ram/
 tar -xzf /mnt/out/pamd-droid.tar.gz -C $S

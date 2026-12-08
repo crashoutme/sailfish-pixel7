@@ -47,6 +47,8 @@ list=apex/com.android.media.swcodec/etc/media_codecs.xml
 mkdir -p /${list%/*}
 lxc-attach -n android -- /system/bin/cat /$list </dev/null >/$list || echo "no software codec list"
 chmod 644 /$list   # the apps run as the user, and this script runs with a tight umask
+# Bluetooth: the HAL's accelerated start (chip pre-powered) fails here and crashes it.
+lxc-attach -n android -- /system/bin/setprop persist.bluetooth.disable.accelerate.bt.on true </dev/null
 # The camera HAL puts the maker and model into each photo and fails without them.
 # Take them from the phone's stock product partition (read-only here).
 mkdir -p /run/stock-product
