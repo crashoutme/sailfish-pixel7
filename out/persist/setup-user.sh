@@ -21,7 +21,7 @@ QT_QPA_EGLFS_PHYSICAL_WIDTH=65
 QT_QPA_EGLFS_PHYSICAL_HEIGHT=144
 QSG_RENDER_LOOP=basic
 QMLSCENE_DEVICE=
-LIPSTICK_OPTIONS="-plugin evdevtouch:/dev/input/event4"
+LIPSTICK_OPTIONS="-plugin evdevtouch:/dev/input/event4 -plugin evdevkeyboard:/dev/input/event0"
 E
 echo 'SUBSYSTEM=="dma_heap", KERNEL=="system|system-uncached", MODE="0666"' > /etc/udev/rules.d/90-pixel7-gpu.rules
 
@@ -42,6 +42,8 @@ touch $guard; sync
 . /usr/local/share/sfos-ram/hybris-env.sh
 unset LD_PRELOAD EGL_PLATFORM HYBRIS_LD_LIBRARY_PATH
 chmod 666 /dev/dma_heap/system /dev/dma_heap/system-uncached
+# Sound needs the vendor partition, so it is configured once Android is mounted.
+/usr/local/sbin/setup-audio || echo "audio setup failed"
 systemctl start autologin@100000
 (sleep 45; rm -f $guard; sync) &
 E

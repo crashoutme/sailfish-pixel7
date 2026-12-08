@@ -31,6 +31,13 @@ chroot $S /sbin/ldconfig
 install -m644 /mnt/out/rfkill.ko /mnt/out/load-wifi.py $S/usr/local/share/sfos-ram/
 install -m644 /mnt/out/mali_kbase.ko $S/usr/local/share/sfos-ram/
 install -m755 /mnt/out/load-mali.py $S/usr/local/share/sfos-ram/
+tar -xzf /mnt/out/pamd-droid.tar.gz -C $S
+install -m755 /mnt/out/persist/setup-audio.sh $S/usr/local/sbin/setup-audio
+install -m644 /mnt/out/persist/20.pixel7-sounds.ini $S/etc/profiled/
+# Stock touch tone levels are barely audible on the Pixel's speaker.
+sed -i 's/^touchscreen.sound.level = .*/touchscreen.sound.level = 0;80;90;100/' $S/usr/share/ngfd/plugins.d/50-profile.ini
+# Without this the sound/button policy service cannot register on the system bus.
+install -m644 /mnt/out/persist/resource-manager.conf $S/etc/dbus-1/system.d/
 # 2.5x graphics for the Pixel's screen. Skipped deps are the z2.5 art for encryption-unlock and upgrade screens.
 mkdir -p $S/tmp/z25; cp /mnt/out/z25/*.rpm $S/tmp/z25/
 chroot $S /bin/sh -c 'rpm -U --nodeps /tmp/z25/*.rpm'; rm -rf $S/tmp/z25

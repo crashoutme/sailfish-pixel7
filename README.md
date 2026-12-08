@@ -16,7 +16,8 @@ you can run as-is.
 | 2.5x scaling, camera cutout | Works (cutout position is an estimate) |
 | Wi-Fi, web browser | Works, with a workaround below |
 | Apps (including sandboxed ones) | Load; not each one tested |
-| Sound | Not working yet (PulseAudio errors in the log) |
+| Speaker sound, volume buttons, tones | Works |
+| Microphone, calls, headphones, Bluetooth audio | Untested |
 | Mobile network | Untested |
 | Camera | Untested, unlikely to work |
 
@@ -41,6 +42,14 @@ you can run as-is.
 - **Blank screen.** Lipstick draws only once the real `mce` enables updates, and its setgid
   bit drops the TLS padding preload, so it runs from a plain copy.
 - **Endless spinner on the home screen.** It waits for `/run/systemd/boot-status/init-done`.
+- **No sound.** PulseAudio reaches the Android audio HAL through pulseaudio-modules-droid
+  (`out/build-audio.sh`). The module crashes on the Pixel's Bluetooth LE and spatializer
+  entries and cannot open float outputs, so `out/persist/setup-audio.sh` edits a copy of
+  the audio policy at boot.
+- **Sound policy service crashing.** It needs the ohm resolver and rule engine packages
+  plus a D-Bus permission (`out/persist/resource-manager.conf`).
+- **Greyed-out tones.** The stock profile defaults name missing files;
+  `out/persist/20.pixel7-sounds.ini` points them at the Jolla tones.
 - **Boot loops.** Marker files on `userdata` skip the UI or Wi-Fi after a failed start.
   Wait about 3 minutes after boot before restarting, or Wi-Fi is skipped once.
   Previous-boot panics are in `/sys/fs/pstore/console-ramoops-0`.
